@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>میز من</title>
+<meta name="claude:search" content="A Farsi right-to-left personal dashboard with an exam and deadline countdown showing Jalali and Gregorian dates, and an issue board that tracks the stages of magazines, a podcast, a translation and subtitling group, workshops, a book club and film nights. Data is saved on the phone, with copy-paste backup. Similar to a habit tracker or kanban planner.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f7a6b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f1f4f6;--card:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d9e0e6;--jade:#1f7a6b;--seal:#b8322a;--chip:#e6eef0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181f;--card:#18232c;--ink:#e8eef2;--mute:#97a6b3;--line:#2a3945;--jade:#4fc3ad;--seal:#ff8b80;--chip:#223340}}
+:root[data-theme="dark"]{--bg:#10181f;--card:#18232c;--ink:#e8eef2;--mute:#97a6b3;--line:#2a3945;--jade:#4fc3ad;--seal:#ff8b80;--chip:#223340}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 Vazirmatn,Tahoma,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:22px;font-weight:800;margin:6px 0 2px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+nav{position:fixed;inset:auto 0 0 0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 14px Vazirmatn,Tahoma,sans-serif;padding:10px 4px;border-radius:10px}
+nav button.on{color:var(--jade);background:var(--chip)}
+.soon{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.soon h2{font-size:14px;color:var(--mute);margin:0 0 6px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:4px 0}
+.row b{font-weight:600}
+.n{font-weight:800;color:var(--seal);white-space:nowrap}
+.add{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:14px}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--jade);outline-offset:1px}
+.btn{border:0;background:var(--jade);color:#fff;font:600 15px Vazirmatn,Tahoma,sans-serif;padding:10px 16px;border-radius:10px}
+:root:not([data-theme="light"]) .btn{color:#0b1a17}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.ex.past{opacity:.5}
+.big{min-width:74px;text-align:center}
+.big .v{font-size:34px;font-weight:800;color:var(--seal);line-height:1.1}
+.big .u{font-size:12px;color:var(--mute)}
+.ex .t{flex:1}
+.ex .t b{display:block;font-weight:600}
+.ex .t span{display:block;font-size:13px;color:var(--mute)}
+.x{border:0;background:none;color:var(--mute);font-size:22px;padding:4px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin-bottom:12px;border-inline-start:6px solid var(--c)}
+.card .name{font-weight:800;font-size:17px;border:0;background:none;padding:0;margin-bottom:4px}
+.meta{display:grid;grid-template-columns:90px 1fr;gap:8px;margin:8px 0}
+.stages{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.st{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;font:400 14px Vazirmatn,Tahoma,sans-serif;padding:5px 12px}
+.st.on{background:var(--c);border-color:var(--c);color:#fff}
+.bar{height:5px;background:var(--chip);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+.due{font-size:13px;color:var(--mute);margin-top:6px}
+textarea{min-height:90px;direction:ltr;font-size:12px}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+.msg{font-size:13px;color:var(--mute);margin:8px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav>
+  <button data-tab="cd">شمارش معکوس</button>
+  <button data-tab="bd">میز نشریه</button>
+  <button data-tab="bk">پشتیبان</button>
+</nav>
+<script>
+const SEC=[
+{k:'noqte',n:'مجله نقطه‌چین',c:'#c4453b',s:['انتخاب موضوع','جمع‌آوری مطالب','نوشتن','صفحه‌آرایی','غلط‌گیری','چاپ و انتشار']},
+{k:'ren',n:'مجله Ren',c:'#2f6fb0',s:['انتخاب موضوع','جمع‌آوری مطالب','نوشتن','صفحه‌آرایی','غلط‌گیری','چاپ و انتشار']},
+{k:'pod',n:'پادکست نقطه‌چین',c:'#7b4fb0',s:['موضوع و مهمان','ضبط','تدوین','کاور','انتشار']},
+{k:'chin',n:'چین‌نویس',c:'#1f7a6b',s:['انتخاب اثر','ترجمه','ویرایش','زیرنویس یا تایپ‌ست','انتشار']},
+{k:'work',n:'کارگاه‌ها',c:'#c0801f',s:['موضوع و استاد','پوستر','ثبت‌نام','برگزاری','جمع‌بندی']},
+{k:'book',n:'باشگاه کتاب',c:'#8a5a3b',s:['انتخاب کتاب','تعیین جلسه','خوانش','سؤال‌های بحث','برگزاری']},
+{k:'film',n:'فیلم و سریال',c:'#b0407a',s:['انتخاب فیلم','اعلام','نمایش','بحث']}
+];
+const KEY='mize-man-v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{};S.exams=S.exams||[];S.b=S.b||{};
+SEC.forEach(x=>{const o=S.b[x.k]=S.b[x.k]||{};o.name=o.name||x.n;o.issue=o.issue||'';o.due=o.due||'';o.note=o.note||'';o.done=o.done||[]});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const days=s=>Math.round((parse(s)-today())/864e5);
+const jal=s=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long',year:'numeric'}).format(parse(s));
+const gre=s=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric'}).format(parse(s));
+const word=n=>n<0?fa(-n)+' روز پیش':n===0?'امروز':n===1?'فردا':fa(n)+' روز مانده';
+let tab='cd',msg='';
+
+function soon(){
+  const a=[];
+  S.exams.forEach(e=>{if(e.d&&days(e.d)>=0)a.push({t:e.t,d:e.d})});
+  SEC.forEach(x=>{const o=S.b[x.k];if(o.due&&days(o.due)>=0)a.push({t:o.name,d:o.due})});
+  a.sort((p,q)=>p.d<q.d?-1:1);
+  if(!a.length)return '';
+  return '<div class="soon"><h2>نزدیک‌ترین‌ها</h2>'+a.slice(0,3).map(i=>`<div class="row"><b>${esc(i.t)}</b><span class="n">${word(days(i.d))}</span></div>`).join('')+'</div>';
+}
+
+function viewCd(){
+  const list=[...S.exams].sort((p,q)=>p.d<q.d?-1:1);
+  return `<h1>شمارش معکوس</h1><p class="sub">امتحان‌ها و مهلت‌ها، با تاریخ شمسی و میلادی</p>${soon()}
+  <div class="add"><input id="et" placeholder="عنوان (مثلاً امتحان دستور زبان)"><input id="ed" type="date"><button class="btn" data-act="addex">افزودن</button></div>
+  ${list.length?list.map(e=>{const n=days(e.d);return `<div class="ex ${n<0?'past':''}"><div class="big"><div class="v">${n<0?'✓':fa(Math.abs(n))}</div><div class="u">${n<0?'گذشته':n===0?'امروز':'روز مانده'}</div></div><div class="t"><b>${esc(e.t)}</b><span>${jal(e.d)}</span><span dir="ltr" style="text-align:right">${gre(e.d)}</span></div><button class="x" data-act="delex" data-id="${e.id}" aria-label="حذف">×</button></div>`}).join(''):'<div class="empty">هنوز موردی ثبت نشده. عنوان و تاریخ را بالا وارد کن.</div>'}`;
+}
+
+function viewBd(){
+  return `<h1>میز نشریه</h1><p class="sub">هر بخش مرحله‌های خودش را دارد؛ روی مرحله بزن تا انجام‌شده شود</p>${soon()}`+SEC.map(x=>{
+    const o=S.b[x.k];const nd=x.s.filter((_,i)=>o.done[i]).length;
+    return `<div class="card" style="--c:${x.c}">
+    <input class="name" data-k="${x.k}" data-f="name" value="${esc(o.name)}" aria-label="نام بخش">
+    <div class="bar"><i style="width:${nd/x.s.length*100}%"></i></div>
+    <div class="stages">${x.s.map((s,i)=>`<button class="st ${o.done[i]?'on':''}" data-act="tog" data-k="${x.k}" data-i="${i}">${s}</button>`).join('')}</div>
+    <div class="meta"><input data-k="${x.k}" data-f="issue" value="${esc(o.issue)}" placeholder="شماره"><input type="date" data-k="${x.k}" data-f="due" value="${esc(o.due)}" aria-label="مهلت بعدی"></div>
+    <input data-k="${x.k}" data-f="note" value="${esc(o.note)}" placeholder="یادداشت کوتاه">
+    ${o.due?`<div class="due">${jal(o.due)} · ${word(days(o.due))}</div>`:''}
+    </div>`}).join('');
+}
+
+function viewBk(){
+  return `<h1>پشتیبان</h1><p class="sub">اطلاعات روی همین گوشی ذخیره می‌شود. برای نگه‌داری یا انتقال، متن زیر را کپی کن.</p>
+  <textarea id="bkt" readonly>${esc(JSON.stringify(S))}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" data-act="copy">کپی پشتیبان</button></div>
+  <p class="msg">بازیابی: متن پشتیبان را در کادر زیر بچسبان.</p>
+  <textarea id="imp" placeholder="{...}"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" data-act="imp">بازیابی</button></div>
+  <p class="msg">${esc(msg)}</p>`;
+}
+
+function render(){
+  document.getElementById('app').innerHTML=tab==='cd'?viewCd():tab==='bd'?viewBd():viewBk();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;msg='';render();window.scrollTo(0,0);return}
+  const a=t.dataset.act;if(!a)return;
+  if(a==='addex'){
+    const ti=document.getElementById('et').value.trim(),d=document.getElementById('ed').value;
+    if(!ti||!d)return;
+    S.exams.push({id:Date.now().toString(36),t:ti,d});save();render();
+  }else if(a==='delex'){S.exams=S.exams.filter(e=>e.id!==t.dataset.id);save();render()}
+  else if(a==='tog'){const o=S.b[t.dataset.k],i=+t.dataset.i;o.done[i]=!o.done[i];save();render()}
+  else if(a==='copy'){
+    const ta=document.getElementById('bkt');ta.select();
+    try{navigator.clipboard.writeText(ta.value);msg='کپی شد.'}catch(e){document.execCommand&&document.execCommand('copy');msg='اگر کپی نشد، متن را انتخاب و دستی کپی کن.'}
+    document.querySelector('.msg:last-of-type').textContent=msg;
+  }else if(a==='imp'){
+    try{
+      const v=JSON.parse(document.getElementById('imp').value);
+      if(!v||typeof v!=='object'||!Array.isArray(v.exams))throw 0;
+      S=v;S.b=S.b||{};SEC.forEach(x=>{const o=S.b[x.k]=S.b[x.k]||{};o.name=o.name||x.n;o.issue=o.issue||'';o.due=o.due||'';o.note=o.note||'';o.done=o.done||[]});
+      save();msg='بازیابی شد.';
+    }catch(e){msg='متن پشتیبان معتبر نیست. دوباره کپی و بچسبان.'}
+    render();
+  }
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target;if(!t.dataset.f)return;
+  S.b[t.dataset.k][t.dataset.f]=t.value;save();
+  if(t.dataset.f==='due')render();
+});
+render();
+</script>
+</body>
+</html>
