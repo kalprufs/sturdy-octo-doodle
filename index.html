@@ -6,6 +6,9 @@
 <meta name="claude:search" content="A Farsi right-to-left personal dashboard with an exam and deadline countdown showing Jalali and Gregorian dates, and an issue board that tracks the stages of magazines, a podcast, a translation and subtitling group, workshops, a book club and film nights. Data is saved on the phone, with copy-paste backup. Similar to a habit tracker or kanban planner.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f7a6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f1f4f6;--card:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d9e0e6;--jade:#1f7a6b;--seal:#b8322a;--chip:#e6eef0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -160,6 +163,7 @@ document.addEventListener('change',ev=>{
   if(t.dataset.f==='due')render();
 });
 render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 </script>
 </body>
 </html>
